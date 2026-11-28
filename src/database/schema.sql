@@ -1,5 +1,5 @@
 PRAGMA foreign_keys = ON;
- 
+
 -- Games
 CREATE TABLE IF NOT EXISTS Games (
     GameID          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,6 +76,27 @@ CREATE TRIGGER autoincrement_achievement_step_ordinal_number_on_update
         UPDATE AchievementSteps
         SET OrdinalNumber = OrdinalNumber + 1
         WHERE AchievementID = OLD.AchievementID AND OrdinalNumber >= NEW.OrdinalNumber AND OrdinalNumber < OLD.OrdinalNumber;
+    END;
+
+CREATE TRIGGER completed_achievement_steps_trigger
+    AFTER UPDATE OF Completed ON AchievementSteps
+    WHEN NEW.Completed != OLD.Completed
+    BEGIN
+        -- If all steps are completed, mark the achievement as completed
+        UPDATE Achievements
+        SET Completed = 1
+        WHERE AchievementID = NEW.AchievementID AND NOT EXISTS (
+            SELECT 1 FROM AchievementSteps
+            WHERE AchievementID = NEW.AchievementID AND Completed = 0
+        );
+
+        -- If any step is not completed, mark the achievement as not completed
+        UPDATE Achievements
+        SET Completed = 0
+        WHERE AchievementID = NEW.AchievementID AND EXISTS (
+            SELECT 1 FROM AchievementSteps
+            WHERE AchievementID = NEW.AchievementID AND Completed = 0
+        );
     END;
 
 -- Notes
