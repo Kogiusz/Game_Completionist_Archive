@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS Sessions (
     SessionID       INTEGER PRIMARY KEY AUTOINCREMENT,
     GameID          INTEGER NOT NULL,
     Date            TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-    Duration        FLOAT NOT NULL CHECK (Duration > 0),
+    Duration        INTEGER NOT NULL CHECK (Duration > 0),
     FOREIGN KEY (GameID) REFERENCES Games(GameID) ON DELETE CASCADE
 );
 
